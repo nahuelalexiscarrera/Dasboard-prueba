@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CENFOR — Dashboard Operaciones & Producto de Planta · 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+:root {
+  --bg:#0d1117; --s1:#161b22; --s2:#1c2130; --s3:#222a3a;
+  --border:#30363d; --border2:#21262d;
+  --text:#e6edf3; --muted:#7d8590; --muted2:#484f58;
+  --green:#3fb950; --red:#f85149; --amber:#d29922;
+  --blue:#58a6ff; --purple:#bc8cff; --teal:#39d353; --obj:#73c8a9;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+
+/* ── HEADER ── */
+header{background:linear-gradient(135deg,#0d1117,#131e2e);border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;justify-content:space-between}
+.h-brand{display:flex;align-items:center;gap:14px}
+.h-logo{width:40px;height:40px;background:linear-gradient(135deg,#238636,#3fb950);border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#fff}
+.h-title{font-size:17px;font-weight:800;line-height:1.1}
+.h-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.h-right{text-align:right}
+.h-meta{font-size:11px;color:var(--muted)}
+.h-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(63,185,80,0.12);color:var(--green);border:1px solid rgba(63,185,80,0.25);border-radius:20px;padding:3px 10px;font-size:10px;font-weight:700;margin-top:4px}
+
+/* ── TAB NAV ── */
+.tab-nav{background:var(--s1);border-bottom:1px solid var(--border);padding:0 28px;display:flex;gap:0}
+.tab-btn{background:transparent;border:none;border-bottom:2px solid transparent;color:var(--muted);font-size:12px;font-weight:600;padding:11px 18px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.15s;display:flex;align-items:center;gap:7px}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+.notice{background:rgba(210,153,34,0.1);border-bottom:1px solid rgba(210,153,34,0.2);padding:7px 28px;font-size:11px;color:var(--amber)}
+
+/* ── LAYOUT ── */
+.main{padding:20px 28px 40px;max-width:1440px;margin:0 auto}
+.section-label{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted2);margin:24px 0 10px;display:flex;align-items:center;gap:10px}
+.section-label span{white-space:nowrap}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border2)}
+.grid-6{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid-32{display:grid;grid-template-columns:3fr 2fr;gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+
+/* ── KPI ── */
+.kpi{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:13px 15px;position:relative;overflow:hidden}
+.kpi-accent{position:absolute;top:0;left:0;right:0;height:2px}
+.kpi-label{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.kpi-val{font-size:24px;font-weight:900;margin:4px 0 2px;line-height:1;letter-spacing:-1px}
+.kpi-sub{font-size:11px;color:var(--muted)}
+.kpi-pill{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;margin-top:3px}
+.pill-ok{background:rgba(63,185,80,0.12);color:var(--green)}
+.pill-warn{background:rgba(210,153,34,0.12);color:var(--amber)}
+.pill-bad{background:rgba(248,81,73,0.12);color:var(--red)}
+.pill-info{background:rgba(88,166,255,0.12);color:var(--blue)}
+.kpi-obj{font-size:10px;color:var(--muted2);margin-top:2px}
+.obj-val{color:var(--obj);font-weight:600}
+
+/* ── CARD ── */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:16px}
+.card-title{font-size:13px;font-weight:700;margin-bottom:3px}
+.card-sub{font-size:11px;color:var(--muted);margin-bottom:12px}
+.chart-wrap{position:relative}
+
+/* ── PROGRESS ── */
+.progress-outer{background:var(--s3);border-radius:6px;height:9px;overflow:hidden}
+.progress-fill{height:100%;border-radius:6px}
+.progress-fill.green{background:linear-gradient(90deg,#2ea043,#3fb950)}
+.progress-fill.amber{background:linear-gradient(90deg,#d29922,#f0a500)}
+.progress-fill.blue{background:linear-gradient(90deg,#1f6feb,#58a6ff)}
+
+/* ── TABLE ── */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.8px;color:var(--muted);padding:5px 8px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+.data-table td{padding:6px 8px;font-size:11px;border-bottom:1px solid var(--border2)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--s2)}
+.semaforo{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle;margin-right:4px}
+.sem-green{background:var(--green);box-shadow:0 0 5px var(--green)}
+.sem-amber{background:var(--amber);box-shadow:0 0 5px var(--amber)}
+.sem-red{background:var(--red);box-shadow:0 0 5px var(--red)}
+
+/* ── NOTE BOXES ── */
+.note-box{background:rgba(88,166,255,0.06);border:1px solid rgba(88,166,255,0.15);border-radius:6px;padding:9px 12px;font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
+.note-box strong{color:var(--blue)}
+.warn-box{background:rgba(248,81,73,0.07);border:1px solid rgba(248,81,73,0.2);border-radius:6px;padding:9px 12px;font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
+.warn-box strong{color:var(--red)}
+.ok-box{background:rgba(63,185,80,0.07);border:1px solid rgba(63,185,80,0.2);border-radius:6px;padding:9px 12px;font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
+.ok-box strong{color:var(--green)}
+.src-box{background:rgba(188,140,255,0.05);border:1px solid rgba(188,140,255,0.15);border-radius:6px;padding:9px 12px;font-size:11px;color:var(--muted);line-height:1.5;margin-top:8px}
+.src-box strong{color:var(--purple)}
+
+/* ── TAGS ── */
+.tag{display:inline-flex;align-items:center;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px}
+.tag-green{background:rgba(63,185,80,0.12);color:var(--green)}
+.tag-red{background:rgba(248,81,73,0.12);color:var(--red)}
+.tag-amber{background:rgba(210,153,34,0.12);color:var(--amber)}
+.tag-blue{background:rgba(88,166,255,0.12);color:var(--blue)}
+.tag-gray{background:var(--s3);color:var(--muted)}
+
+/* ── STAT ROW ── */
+.stat-row{display:flex;gap:8px;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:9px 14px;margin-top:10px}
+.stat-item{flex:1;text-align:center}
+.stat-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px}
+.stat-val{font-size:15px;font-weight:800;margin-top:2px}
+.stat-divider{width:1px;background:var(--border)}
+
+/* ── INTERACTIVE BUTTONS ── */
+.filter-btn{background:var(--s2);border:1px solid var(--border);border-radius:6px;color:var(--muted);font-size:11px;font-weight:600;padding:4px 12px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.15s}
+.filter-btn:hover{border-color:var(--blue);color:var(--blue)}
+.filter-btn.active-all{background:rgba(188,140,255,0.12);border-color:var(--purple);color:var(--purple)}
+.filter-btn.active-censu{background:rgba(88,166,255,0.12);border-color:var(--blue);color:var(--blue)}
+.filter-btn.active-form{background:rgba(63,185,80,0.12);border-color:var(--green);color:var(--green)}
+.metric-btn{background:var(--s3);border:1px solid var(--border2);border-radius:5px;color:var(--muted2);font-size:10px;font-weight:600;padding:3px 9px;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.15s}
+.metric-btn.active{background:var(--s2);border-color:var(--border);color:var(--text)}
+
+/* ── SCORE ── */
+.score-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.score-card{background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:11px;text-align:center}
+.score-app{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:600}
+.score-val{font-size:26px;font-weight:900;margin:3px 0;letter-spacing:-1px}
+.score-target{font-size:10px;font-weight:600;margin-top:2px}
+.score-compare{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.score-mini{background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:9px;text-align:center}
+.score-mini-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;font-weight:600}
+.score-mini-val{font-size:20px;font-weight:900;margin:2px 0}
+.score-mini-sub{font-size:10px}
+
+/* ── PENDING ── */
+.pending-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.pending-card{background:var(--s2);border:1px dashed var(--border);border-radius:10px;padding:13px;text-align:center;opacity:0.85}
+.pending-icon{font-size:20px;margin-bottom:5px}
+.pending-title{font-size:11px;font-weight:700;color:var(--muted)}
+.pending-desc{font-size:10px;color:var(--muted2);margin-top:3px;line-height:1.4}
+.pending-badge{display:inline-block;margin-top:6px;background:rgba(88,166,255,0.08);color:var(--blue);border:1px solid rgba(88,166,255,0.15);border-radius:4px;padding:2px 7px;font-size:10px;font-weight:600}
+
+/* ── PRODUCT SUMMARY (page 1 compact) ── */
+.top-rank-list{list-style:none;margin:0;padding:0}
+.top-rank-list li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border2)}
+.top-rank-list li:last-child{border-bottom:none}
+.rank-num{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+.rank-gold{background:rgba(240,165,0,0.2);color:#f0a500}
+.rank-silver{background:rgba(140,140,140,0.2);color:#8c8c8c}
+.rank-bronze{background:rgba(160,100,40,0.2);color:#a06428}
+.rank-other{background:var(--s3);color:var(--muted2)}
+.rank-name{flex:1;font-size:11px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-val{font-size:11px;font-weight:700;color:var(--green);flex-shrink:0}
+.rank-delta{font-size:10px;font-weight:600;flex-shrink:0;padding:1px 6px;border-radius:8px}
+.delta-up{background:rgba(63,185,80,0.12);color:var(--green)}
+.delta-down{background:rgba(248,81,73,0.12);color:var(--red)}
+.delta-flat{background:var(--s3);color:var(--muted)}
+
+.alert-list{list-style:none;margin:0;padding:0}
+.alert-list li{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid var(--border2)}
+.alert-list li:last-child{border-bottom:none}
+.al-icon{font-size:14px;flex-shrink:0;margin-top:1px}
+.al-body{min-width:0}
+.al-name{font-size:11px;font-weight:700;line-height:1.2}
+.al-meta{font-size:10px;color:var(--muted);margin-top:1px}
+
+.goto-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(88,166,255,0.08);border:1px solid rgba(88,166,255,0.2);border-radius:8px;color:var(--blue);font-size:12px;font-weight:600;padding:8px 16px;cursor:pointer;font-family:'Inter',sans-serif;margin-top:12px;transition:all 0.15s;width:100%;justify-content:center}
+.goto-btn:hover{background:rgba(88,166,255,0.15);border-color:var(--blue)}
+
+/* ══════════════════════════════════════
+   PAGE 2 — ANÁLISIS DE PRODUCTOS
+══════════════════════════════════════ */
+.p2-header{background:var(--s1);border-bottom:1px solid var(--border);padding:18px 28px}
+.p2-kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.p2-kpi{background:var(--s2);border:1px solid var(--border2);border-radius:9px;padding:11px 14px}
+.p2-kpi-label{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.p2-kpi-val{font-size:20px;font-weight:900;margin-top:3px;letter-spacing:-0.5px}
+.p2-kpi-sub{font-size:10px;color:var(--muted);margin-top:1px}
+
+/* Search + filter bar */
+.filter-bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 28px;background:var(--s1);border-bottom:1px solid var(--border)}
+.search-wrap{position:relative;flex:1;min-width:200px}
+.search-wrap input{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'Inter',sans-serif;font-size:12px;padding:7px 12px 7px 32px;outline:none;transition:border-color .15s}
+.search-wrap input:focus{border-color:var(--blue)}
+.search-wrap input::placeholder{color:var(--muted2)}
+.search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted2);font-size:13px;pointer-events:none}
+.cat-row{display:flex;gap:6px;flex-wrap:wrap}
+.cat-btn{background:var(--s2);border:1px solid var(--border2);border-radius:6px;color:var(--muted);font-size:11px;font-weight:600;padding:4px 11px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;white-space:nowrap}
+.cat-btn:hover{border-color:var(--blue);color:var(--blue)}
+.cat-btn.cat-active{background:rgba(88,166,255,0.12);border-color:var(--blue);color:var(--blue)}
+.sort-row{display:flex;gap:5px;align-items:center}
+.sort-label{font-size:10px;color:var(--muted);font-weight:600}
+.sort-btn{background:var(--s3);border:1px solid var(--border2);border-radius:5px;color:var(--muted2);font-size:10px;font-weight:600;padding:4px 9px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
+.sort-btn.active{background:var(--s2);border-color:var(--border);color:var(--text)}
+.month-row{display:flex;gap:5px}
+.month-btn{background:var(--s3);border:1px solid var(--border2);border-radius:5px;color:var(--muted2);font-size:11px;font-weight:600;padding:4px 10px;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s}
+.month-btn.active{background:var(--s2);border-color:var(--amber);color:var(--amber)}
+
+/* Product grid / layout */
+.p2-main{padding:18px 28px 40px;max-width:1440px;margin:0 auto}
+.p2-layout{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+.p2-left{min-width:0}
+.p2-right{position:sticky;top:12px}
+
+/* Product table */
+.prod-table-wrap{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.prod-table-head{display:grid;grid-template-columns:32px 1fr 90px 80px 90px 80px 70px 60px;gap:6px;padding:8px 12px;background:var(--s2);border-bottom:1px solid var(--border)}
+.prod-table-head span{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.7px;color:var(--muted)}
+.prod-row{display:grid;grid-template-columns:32px 1fr 90px 80px 90px 80px 70px 60px;gap:6px;padding:9px 12px;border-bottom:1px solid var(--border2);cursor:pointer;align-items:center;transition:background .1s}
+.prod-row:last-child{border-bottom:none}
+.prod-row:hover{background:var(--s2)}
+.prod-row.selected{background:rgba(88,166,255,0.06);border-left:2px solid var(--blue)}
+.prod-row.hidden{display:none}
+.prod-rank{font-size:11px;font-weight:700;color:var(--muted2);text-align:center}
+.prod-name-col{min-width:0}
+.prod-name{font-size:12px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prod-cat-tag{display:inline-block;background:var(--s3);color:var(--muted2);font-size:9px;font-weight:600;padding:1px 6px;border-radius:8px;margin-top:2px;text-transform:uppercase;letter-spacing:0.4px}
+.prod-num{font-size:12px;font-weight:600;text-align:right}
+.prod-num.na{color:var(--muted2);font-size:10px}
+.prod-money{font-size:11px;color:var(--muted);text-align:right}
+.prod-delta{text-align:center}
+.delta-badge{display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;padding:2px 8px;border-radius:8px;min-width:48px}
+.prod-status-dot{width:10px;height:10px;border-radius:50%;margin:0 auto;flex-shrink:0}
+.dot-green{background:var(--green);box-shadow:0 0 5px var(--green)}
+.dot-amber{background:var(--amber);box-shadow:0 0 5px var(--amber)}
+.dot-red{background:var(--red);box-shadow:0 0 5px var(--red)}
+.dot-gray{background:var(--muted2)}
+.no-results{padding:40px;text-align:center;color:var(--muted)}
+.results-count{font-size:11px;color:var(--muted);padding:8px 12px;background:var(--s2);border-bottom:1px solid var(--border2)}
+
+/* Detail panel (right side) */
+.detail-panel{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.detail-empty{padding:40px 20px;text-align:center;color:var(--muted)}
+.detail-empty-icon{font-size:36px;margin-bottom:10px}
+.detail-header{padding:16px;border-bottom:1px solid var(--border)}
+.detail-prod-name{font-size:14px;font-weight:800;line-height:1.2;margin-bottom:4px}
+.detail-body{padding:16px}
+.detail-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.detail-stat{background:var(--s2);border:1px solid var(--border2);border-radius:8px;padding:10px;text-align:center}
+.detail-stat-label{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.4px}
+.detail-stat-val{font-size:20px;font-weight:900;margin-top:3px}
+.detail-stat-sub{font-size:10px;color:var(--muted);margin-top:1px}
+
+/* Bottom charts */
+.p2-charts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+
+/* Category distribution mini chart */
+.cat-dist{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:16px}
+
+footer{text-align:center;padding:16px;color:var(--muted2);font-size:10px;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="h-brand">
+    <div class="h-logo">CF</div>
+    <div>
+      <div class="h-title">CENFOR — Operaciones & Producto de Planta</div>
+      <div class="h-sub">Centro de Producción · Formaggio + Censurado · 2026</div>
+    </div>
+  </div>
+  <div class="h-right">
+    <div class="h-meta">Reporte preliminar · 22 de junio de 2026</div>
+    <div class="h-meta">Resp. CDP: Gastón · Consultoría: Den &amp; Dani</div>
+    <div class="h-badge">Datos cerrados al 31 de mayo 2026</div>
+  </div>
+</header>
+
+<!-- ══ TAB NAV ══ -->
+<div class="tab-nav">
+  <button class="tab-btn active" id="navTab1" onclick="showTab(1)">📊 Resumen General</button>
+  <button class="tab-btn" id="navTab2" onclick="showTab(2)">📦 Análisis de Productos</button>
+</div>
+
+<!-- ════════════════════════════════════════
+     TAB 1 — RESUMEN GENERAL
+════════════════════════════════════════ -->
+<div class="tab-content active" id="tab1">
+<div class="notice">⚠ Registro de unidades desde Abril 2026. Indicadores de stock, lanzamientos y encuestas pendientes de carga.</div>
+<div class="main">
+
+<!-- ── KPIs ── -->
+<div class="section-label"><span>🏭 Indicadores Clave — Mayo 2026</span></div>
+<div class="grid-6">
+  <div class="kpi"><div class="kpi-accent" style="background:var(--green)"></div>
+    <div class="kpi-label">CMV Fábrica</div><div class="kpi-val" style="color:var(--green)">68.4%</div>
+    <div class="kpi-sub">Mayo 2026</div><div class="kpi-pill pill-ok">↓ Mejora sostenida</div>
+    <div class="kpi-obj">Obj: <span class="obj-val">≤73%</span> ✅</div>
+  </div>
+  <div class="kpi"><div class="kpi-accent" style="background:var(--blue)"></div>
+    <div class="kpi-label">CMO Fábrica</div><div class="kpi-val" style="color:var(--blue)">9.0%</div>
+    <div class="kpi-sub">Costo Laboral / Ventas CDP</div><div class="kpi-pill pill-ok">↓ vs 12.7% Abr</div>
+    <div class="kpi-obj">Sheet "CENFOR FABRICA"</div>
+  </div>
+  <div class="kpi"><div class="kpi-accent" style="background:var(--teal)"></div>
+    <div class="kpi-label">Util. Neta Fábrica</div><div class="kpi-val" style="color:var(--teal)">17.6%</div>
+    <div class="kpi-sub">Mayo 2026</div><div class="kpi-pill pill-ok">↑ Récord del año</div>
+    <div class="kpi-obj">Obj: <span class="obj-val">≥12%</span> ✅</div>
+  </div>
+  <div class="kpi"><div class="kpi-accent" style="background:var(--purple)"></div>
+    <div class="kpi-label">Empleados CDP</div><div class="kpi-val" style="color:var(--purple)">11</div>
+    <div class="kpi-sub">2 Censurado · 9 Formaggio</div><div class="kpi-pill pill-info">+1 vs Abr</div>
+    <div class="kpi-obj">Mayo 2026</div>
+  </div>
+  <div class="kpi"><div class="kpi-accent" style="background:var(--amber)"></div>
+    <div class="kpi-label">Unidades Mayo</div><div class="kpi-val" style="color:var(--amber)">17.769</div>
+    <div class="kpi-sub">+22% vs Abr (14.548)</div><div class="kpi-pill pill-ok">↑ Ambas marcas</div>
+    <div class="kpi-obj">Censurado 7.345 · Formaggio 10.424</div>
+  </div>
+  <div class="kpi"><div class="kpi-accent" style="background:var(--green)"></div>
+    <div class="kpi-label">Reclamos Calidad</div><div class="kpi-val" style="color:var(--green)">0</div>
+    <div class="kpi-sub">Ene–May 2026</div><div class="kpi-pill pill-ok">✓ 5 meses</div>
+    <div class="kpi-obj">Obj: <span class="obj-val">0</span> ✅</div>
+  </div>
+</div>
+
+<!-- ── CMV + CMO ── -->
+<div class="section-label"><span>📉 CMV y CMO — Centro de Producción</span></div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Evolución CMV y CMO — Fábrica</div>
+    <div class="card-sub">% sobre ventas brutas · Obj CMV ≤73% · Fuente: "CENFOR FABRICA" / Flujo CENFOR 2026</div>
+    <div class="chart-wrap" style="height:190px"><canvas id="chartCMV"></canvas></div>
+    <div class="src-box"><strong>CMO% = COSTO LABORAL / VENTAS</strong> (Sueldo Cocina + Delivery + Admin + Seguro Accidentes). Ene $12.4M · Feb $12.1M · Mar $13.1M · Abr $15.5M · May $12.6M</div>
+  </div>
+  <div class="card">
+    <div class="card-title">Rentabilidad Mensual</div>
+    <div class="card-sub">Verde ≥12% · Amber 0–12% · Rojo negativo</div>
+    <table class="data-table">
+      <thead><tr><th>Mes</th><th>Ventas CDP</th><th>CMV%</th><th>CMO%</th><th>Rent. Neta</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Ene</td><td>$81.9M</td><td style="color:var(--red)">84.2%</td><td>15.2%</td><td style="color:var(--red)">−4.1%</td><td><span class="semaforo sem-red"></span></td></tr>
+        <tr><td>Feb</td><td>$86.9M</td><td style="color:var(--amber)">78.2%</td><td>13.9%</td><td style="color:var(--amber)">+6.5%</td><td><span class="semaforo sem-amber"></span></td></tr>
+        <tr><td>Mar</td><td>$123.7M</td><td style="color:var(--green)">72.8%</td><td>10.6%</td><td style="color:var(--green)">+12.9%</td><td><span class="semaforo sem-green"></span></td></tr>
+        <tr><td>Abr</td><td>$122.6M</td><td style="color:var(--green)">69.3%</td><td>12.7%</td><td style="color:var(--green)">+12.4%</td><td><span class="semaforo sem-green"></span></td></tr>
+        <tr><td><b>May</b></td><td><b>$140.1M</b></td><td style="color:var(--teal)"><b>68.4%</b></td><td style="color:var(--teal)"><b>9.0%</b></td><td style="color:var(--teal)"><b>+17.6%</b></td><td><span class="semaforo sem-green"></span></td></tr>
+      </tbody>
+    </table>
+    <div class="chart-wrap" style="height:130px;margin-top:12px"><canvas id="chartRentFab"></canvas></div>
+  </div>
+</div>
+
+<!-- ── RESUMEN DE PRODUCTOS (compacto) ── -->
+<div class="section-label"><span>📦 Resumen de Ventas por Producto — Formaggio · Mayo 2026</span></div>
+<div class="grid-2">
+  <!-- TOP 5 -->
+  <div class="card">
+    <div class="card-title">🏆 Top 5 Productos — Mayo 2026</div>
+    <div class="card-sub">Por unidades vendidas · 64 SKUs activos · Total 10.424 u.</div>
+    <ul class="top-rank-list">
+      <li><div class="rank-num rank-gold">1</div><span class="rank-name">Queso Rallado 100g</span><span class="rank-val">784 u.</span><span class="rank-delta delta-up">+5%</span></li>
+      <li><div class="rank-num rank-silver">2</div><span class="rank-name">Sort. Calabaza y Mozzarella</span><span class="rank-val">632 u.</span><span class="rank-delta delta-up">+37%</span></li>
+      <li><div class="rank-num rank-bronze">3</div><span class="rank-name">Salsa Bolognesa 500g</span><span class="rank-val">627 u.</span><span class="rank-delta delta-up">+4%</span></li>
+      <li><div class="rank-num rank-other">4</div><span class="rank-name">Sorrentinos Jamón y Queso</span><span class="rank-val">597 u.</span><span class="rank-delta delta-up">+18%</span></li>
+      <li><div class="rank-num rank-other">5</div><span class="rank-name">Ñoquis Rellenos</span><span class="rank-val">408 u.</span><span class="rank-delta delta-up" style="background:rgba(63,185,80,0.2);font-size:11px">+57% ⭐</span></li>
+    </ul>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <div style="flex:1;background:var(--s2);border:1px solid var(--border2);border-radius:7px;padding:8px;text-align:center">
+        <div style="font-size:10px;color:var(--muted)">Ganador del mes</div>
+        <div style="font-size:12px;font-weight:700;color:var(--teal);margin-top:2px">Ñoquis Rellenos +57%</div>
+      </div>
+      <div style="flex:1;background:var(--s2);border:1px solid var(--border2);border-radius:7px;padding:8px;text-align:center">
+        <div style="font-size:10px;color:var(--muted)">Nueva entrada top 10</div>
+        <div style="font-size:12px;font-weight:700;color:var(--blue);margin-top:2px">Empanadas de Vacío</div>
+      </div>
+    </div>
+    <button class="goto-btn" onclick="showTab(2)">📦 Ver análisis completo de productos →</button>
+  </div>
+
+  <!-- ALERTAS -->
+  <div class="card">
+    <div class="card-title">🚨 Alertas de Producto — Baja Rotación</div>
+    <div class="card-sub">Productos con menos de 36 unidades · Acción requerida</div>
+    <ul class="alert-list">
+      <li>
+        <span class="al-icon">🔴</span>
+        <div class="al-body">
+          <div class="al-name">Sorrentinos Hongos (Ceb. Caramelizada y Verdeo)</div>
+          <div class="al-meta">Solo 9 u. en Abr · Sin dato Mayo · <span style="color:var(--red);font-weight:600">Evaluar baja del SKU</span></div>
+        </div>
+      </li>
+      <li>
+        <span class="al-icon">🔴</span>
+        <div class="al-body">
+          <div class="al-name">Ravioles Ricota 2 Leches y Mozzarella</div>
+          <div class="al-meta">10 u. Mayo · Sin dato Abr · <span style="color:var(--red);font-weight:600">Rotación crítica</span></div>
+        </div>
+      </li>
+      <li>
+        <span class="al-icon">⚠️</span>
+        <div class="al-body">
+          <div class="al-name">Panzottis de Pollo al Curry</div>
+          <div class="al-meta">15 u. Mayo · Revisar demanda real · <span style="color:var(--amber);font-weight:600">Acción requerida</span></div>
+        </div>
+      </li>
+      <li>
+        <span class="al-icon">⚠️</span>
+        <div class="al-body">
+          <div class="al-name">Tarta de Acelga y Ricota</div>
+          <div class="al-meta">12 → 18 u. · Baja en ambos meses · <span style="color:var(--amber);font-weight:600">Categoría Tartas bajo rendimiento</span></div>
+        </div>
+      </li>
+      <li>
+        <span class="al-icon">⚠️</span>
+        <div class="al-body">
+          <div class="al-name">Quesadillas (Hongos, Veggies, Pollo) — categoría completa</div>
+          <div class="al-meta">19–35 u. por SKU · 3 SKUs con baja persistente · <span style="color:var(--amber);font-weight:600">Revisar mix</span></div>
+        </div>
+      </li>
+    </ul>
+    <button class="goto-btn" style="background:rgba(248,81,73,0.06);border-color:rgba(248,81,73,0.2);color:var(--red)" onclick="showTab(2);setTimeout(()=>filterCat('Tartas'),200)">🚨 Filtrar productos con alerta →</button>
+  </div>
+</div>
+
+<!-- ── PRODUCTIVIDAD ── -->
+<div class="section-label"><span>⚙️ Productividad por Empleado — Interactivo</span></div>
+<div class="card" style="max-width:680px">
+  <div class="card-title">Productividad por Empleado</div>
+  <div class="card-sub">Abr–May 2026 · Filtrar por marca y métrica</div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap">
+    <div style="flex:1;min-width:260px">
+      <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap;align-items:center">
+        <span style="font-size:11px;color:var(--muted);font-weight:600">Marca:</span>
+        <button class="filter-btn active-all" id="btnAll" onclick="setBrand('all')">Ambas</button>
+        <button class="filter-btn" id="btnCensu" onclick="setBrand('censurado')">Censurado</button>
+        <button class="filter-btn" id="btnForm" onclick="setBrand('formaggio')">Formaggio</button>
+      </div>
+      <div style="display:flex;gap:5px;margin-bottom:10px">
+        <span style="font-size:10px;color:var(--muted);font-weight:600;margin-right:2px">Ver:</span>
+        <button class="metric-btn active" id="mBtnProd" onclick="setMetric('productividad')">u/empleado</button>
+        <button class="metric-btn" id="mBtnUnits" onclick="setMetric('unidades')">Unidades</button>
+        <button class="metric-btn" id="mBtnEmp" onclick="setMetric('empleados')">Empleados</button>
+      </div>
+      <div class="chart-wrap" style="height:190px"><canvas id="chartProductiv"></canvas></div>
+    </div>
+    <div id="statsPanel" style="display:flex;flex-direction:column;gap:8px;min-width:160px;justify-content:center"></div>
+  </div>
+  <div class="warn-box"><strong>⚠ Censurado −30% en Mayo</strong> (1.398 → 973 u/emp). Investigar causa.</div>
+</div>
+
+<!-- ── METAS Y ACUMULADO ── -->
+<div class="section-label"><span>🎯 Metas y Acumulado Anual · 2026</span></div>
+<div class="grid-3">
+  <div class="card">
+    <div class="card-title">Meta Anual — Formaggio</div>
+    <div class="card-sub">Objetivo: 80.730 unidades · Ene–May 2026</div>
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:11px;font-weight:700">Meta anual 80.730 u.</span>
+        <span style="font-size:17px;font-weight:900;color:var(--green)">44.2%</span>
+      </div>
+      <div class="progress-outer"><div class="progress-fill green" style="width:44.2%"></div></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:3px">35.672 u. · Faltan 45.058 u. en Jun–Dic</div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:10px;font-weight:700;color:var(--amber);text-transform:uppercase;margin-bottom:5px">Q2 (Jun–Ago) · Meta ≥40.365 u.</div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+        <span style="font-size:11px;font-weight:700">35.672 / 40.365 u.</span>
+        <span style="font-size:14px;font-weight:900;color:var(--amber)">88.4%</span>
+      </div>
+      <div class="progress-outer"><div class="progress-fill amber" style="width:88.4%"></div></div>
+      <div style="font-size:10px;color:var(--muted);margin-top:3px">Faltan 4.693 u. — alcanzable en Junio al ritmo actual ✅</div>
+    </div>
+    <div class="chart-wrap" style="height:150px"><canvas id="chartMeta"></canvas></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Acumulado Anual — Ambas Marcas</div>
+    <div class="card-sub">Ene–May 2026 · Mensual + Acumulado combinado</div>
+    <div class="chart-wrap" style="height:180px"><canvas id="chartAcumAnual"></canvas></div>
+    <table class="data-table" style="margin-top:8px">
+      <thead><tr><th>Mes</th><th>Cens.</th><th>Form.</th><th>Total</th><th>Acum.</th></tr></thead>
+      <tbody>
+        <tr><td>Ene</td><td>5.789</td><td>3.818</td><td>9.607</td><td>9.607</td></tr>
+        <tr><td>Feb</td><td>5.785</td><td>5.715</td><td>11.500</td><td>21.107</td></tr>
+        <tr><td>Mar</td><td>6.510</td><td>7.252</td><td>13.762</td><td>34.869</td></tr>
+        <tr><td>Abr</td><td>6.083</td><td>8.466</td><td>14.549</td><td>49.418</td></tr>
+        <tr><td><b>May</b></td><td><b>7.345</b></td><td><b>10.424</b></td><td style="color:var(--teal);font-weight:700">17.769</td><td style="color:var(--teal);font-weight:700">67.187</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">OKR Q2 — Por Marca (Jun–Ago)</div>
+    <div class="card-sub">Acumulado al cierre de Mayo</div>
+    <div class="chart-wrap" style="height:150px"><canvas id="chartAcumMarca"></canvas></div>
+    <table class="data-table" style="margin-top:8px">
+      <thead><tr><th>Marca</th><th>Acum.</th><th>Meta Q2</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Formaggio</td><td style="color:var(--green);font-weight:700">35.672</td><td>≥40.365</td><td><span class="tag tag-amber">⚡ 88.4%</span></td></tr>
+        <tr><td>Censurado</td><td style="color:var(--blue);font-weight:700">31.512</td><td>≥38.200</td><td><span class="tag tag-amber">⚡ 82.5%</span></td></tr>
+      </tbody>
+    </table>
+    <div class="note-box"><strong>Censurado:</strong> 6.688 órdenes más para el OKR de 38.200 acum. al cierre de Agosto. Al ritmo de Mayo alcanzable en ~1 mes.</div>
+  </div>
+</div>
+
+<!-- ── CALIDAD ── -->
+<div class="section-label"><span>⭐ Calidad — Puntuaciones en Apps · Ene–May 2026</span></div>
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Censurado — Puntuaciones en Apps</div>
+    <div class="card-sub">Prom. Ene–Mar · Obj ≥4.6 · Abr–May pendientes</div>
+    <div class="score-grid">
+      <div class="score-card"><div class="score-app">Google GMB</div><div class="score-val" style="color:var(--amber)">4.37</div><div class="score-target" style="color:var(--amber)">Obj ≥4.6 ⚠</div></div>
+      <div class="score-card"><div class="score-app">PedidosYa</div><div class="score-val" style="color:var(--amber)">4.47</div><div class="score-target" style="color:var(--amber)">Obj ≥4.6 ⚠</div></div>
+      <div class="score-card"><div class="score-app">Rappi</div><div class="score-val" style="color:var(--green)">4.63</div><div class="score-target" style="color:var(--green)">Obj ≥4.6 ✅</div></div>
+    </div>
+    <div class="chart-wrap" style="height:140px;margin-top:10px"><canvas id="chartScoresCensurado"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Formaggio — Puntuaciones en Apps</div>
+    <div class="card-sub">Franquicias (PeYa + GMB) y Locales Propios (GMB) · Mayo 2026 · Obj ≥4.6</div>
+    <div class="score-grid">
+      <div class="score-card"><div class="score-app">Franquicias PeYa</div><div class="score-val" style="color:var(--green)">4.60</div><div class="score-target" style="color:var(--green)">Obj ≥4.6 ✅</div></div>
+      <div class="score-card"><div class="score-app">Franquicias GMB</div><div class="score-val" style="color:var(--amber)">4.32</div><div class="score-target" style="color:var(--amber)">Obj ≥4.6 ⚠</div></div>
+      <div class="score-card"><div class="score-app">Locales GMB</div><div class="score-val" style="color:var(--green)">4.70</div><div class="score-target" style="color:var(--green)">Obj ≥4.6 ✅</div></div>
+    </div>
+    <div class="chart-wrap" style="height:120px;margin-top:10px"><canvas id="chartScoresFormaggio"></canvas></div>
+    <div class="score-compare">
+      <div class="score-mini"><div class="score-mini-label">Tejeda</div><div class="score-mini-val" style="color:var(--amber)">4.5</div><div class="score-mini-sub" style="color:var(--amber)">⚠</div></div>
+      <div class="score-mini"><div class="score-mini-label">Nueva Córdoba</div><div class="score-mini-val" style="color:var(--green)">4.7</div><div class="score-mini-sub" style="color:var(--green)">✅</div></div>
+      <div class="score-mini"><div class="score-mini-label">Villa Allende</div><div class="score-mini-val" style="color:var(--green)">4.9</div><div class="score-mini-sub" style="color:var(--green)">✅</div></div>
+      <div class="score-mini"><div class="score-mini-label">Promedio</div><div class="score-mini-val" style="color:var(--green)">4.70</div><div class="score-mini-sub" style="color:var(--green)">✅</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PENDIENTES ── -->
+<div class="section-label"><span>🔲 Indicadores Pendientes — CDP</span></div>
+<div class="pending-grid">
+  <div class="pending-card"><div class="pending-icon">📦</div><div class="pending-title">Control de Stock</div><div class="pending-desc">PIF: SKUs sin desviación / total. Obj ≥18%. Resp: Gastón. Semanal.</div><div class="pending-badge">Sin datos</div></div>
+  <div class="pending-card"><div class="pending-icon">🧪</div><div class="pending-title">Pipeline I+D</div><div class="pending-desc">Productos desarrollados / trimestre. Obj: ≥5. 1 confirmado en Mayo.</div><div class="pending-badge">1 de 5</div></div>
+  <div class="pending-card"><div class="pending-icon">🚀</div><div class="pending-title">Resultado Lanzamientos</div><div class="pending-desc">Días aprobación→lanzamiento. Obj: ≤15. Encuesta ≥5. Resp: Benjamín.</div><div class="pending-badge">Sin datos</div></div>
+  <div class="pending-card"><div class="pending-icon">⚖️</div><div class="pending-title">Conciliaciones</div><div class="pending-desc">Stock ≤10% / Caja ≤5% desviación. Semanal. Parcial en Abr.</div><div class="pending-badge">Parcial</div></div>
+  <div class="pending-card"><div class="pending-icon">📋</div><div class="pending-title">Encuesta Producto</div><div class="pending-desc">Degustaciones internas. Obj ≥5. Resp: Benjamín. Trimestral.</div><div class="pending-badge">Sin datos</div></div>
+</div>
+
+<!-- ── ACCIONES ── -->
+<div class="section-label"><span>⚡ Acciones Prioritarias</span></div>
+<div class="grid-4">
+  <div style="background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:13px">
+    <div style="font-size:11px;font-weight:700;color:var(--green);margin-bottom:4px">✅ CMV/CMO en zona verde</div>
+    <div style="font-size:11px;color:var(--muted)">CMV bajó 15.8 pts desde Ene. Mayo: mejor mes del año.</div>
+  </div>
+  <div style="background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:13px">
+    <div style="font-size:11px;font-weight:700;color:var(--amber);margin-bottom:4px">⚠ Censurado −30% productividad</div>
+    <div style="font-size:11px;color:var(--muted)">1.398 → 973 u/emp. Verificar causa con encargado.</div>
+  </div>
+  <div style="background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:13px">
+    <div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:4px">🔴 Evaluar tartas y quesadillas</div>
+    <div style="font-size:11px;color:var(--muted)">~8 SKUs &lt;36 u/mes. &lt;3% del volumen. Relanzar o discontinuar.</div>
+  </div>
+  <div style="background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:13px">
+    <div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:4px">🔴 GMB Franquicias bajo target</div>
+    <div style="font-size:11px;color:var(--muted)">Todas bajo 4.6. Carlos Paz 4.1 crítico. Gestión de reseñas Google urgente.</div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /tab1 -->
+
+
+<!-- ════════════════════════════════════════
+     TAB 2 — ANÁLISIS DE PRODUCTOS
+════════════════════════════════════════ -->
+<div class="tab-content" id="tab2">
+
+<!-- Mini KPIs -->
+<div class="p2-header">
+  <div class="p2-kpi-row">
+    <div class="p2-kpi"><div class="p2-kpi-label">SKUs con datos</div><div class="p2-kpi-val" style="color:var(--blue)">27</div><div class="p2-kpi-sub">de 64 activos (top+bottom Abr-May)</div></div>
+    <div class="p2-kpi"><div class="p2-kpi-label">Total u. Mayo</div><div class="p2-kpi-val" style="color:var(--green)">10.424</div><div class="p2-kpi-sub">+23% vs Abr (8.466)</div></div>
+    <div class="p2-kpi"><div class="p2-kpi-label">Ventas Mayo</div><div class="p2-kpi-val" style="color:var(--teal)">$65.5M</div><div class="p2-kpi-sub">Formaggio todos los canales</div></div>
+    <div class="p2-kpi"><div class="p2-kpi-label">SKUs en alerta</div><div class="p2-kpi-val" style="color:var(--red)">8</div><div class="p2-kpi-sub">&lt;36 u. en Mayo</div></div>
+    <div class="p2-kpi"><div class="p2-kpi-label">Top SKU</div><div class="p2-kpi-val" style="color:var(--amber);font-size:14px">Queso Rallado</div><div class="p2-kpi-sub">784 u. — #1 por volumen</div></div>
+  </div>
+</div>
+
+<!-- Filter bar -->
+<div class="filter-bar">
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="prodSearch" placeholder="Buscar producto..." oninput="applyFilters()">
+  </div>
+  <div>
+    <div style="font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px">Categoría</div>
+    <div class="cat-row" id="catRow">
+      <button class="cat-btn cat-active" onclick="filterCat('Todas')">Todas</button>
+      <button class="cat-btn" onclick="filterCat('Sorrentinos')">Sorrentinos</button>
+      <button class="cat-btn" onclick="filterCat('Ravioles')">Ravioles</button>
+      <button class="cat-btn" onclick="filterCat('Ñoquis')">Ñoquis</button>
+      <button class="cat-btn" onclick="filterCat('Panzotti')">Panzotti</button>
+      <button class="cat-btn" onclick="filterCat('Lasagna')">Lasagna</button>
+      <button class="cat-btn" onclick="filterCat('Salsas')">Salsas</button>
+      <button class="cat-btn" onclick="filterCat('Empanadas')">Empanadas</button>
+      <button class="cat-btn" onclick="filterCat('Tartas')">Tartas</button>
+      <button class="cat-btn" onclick="filterCat('Quesadillas')">Quesadillas</button>
+      <button class="cat-btn" onclick="filterCat('Pizzas')">Pizzas</button>
+      <button class="cat-btn" onclick="filterCat('Otros')">Otros</button>
+    </div>
+  </div>
+  <div>
+    <div style="font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px">Mes base</div>
+    <div class="month-row">
+      <button class="month-btn active" id="mAbr" onclick="setMonth('abr')">Abr</button>
+      <button class="month-btn active" id="mMay" onclick="setMonth('may')">May</button>
+    </div>
+  </div>
+  <div>
+    <div style="font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px">Ordenar por</div>
+    <div class="sort-row">
+      <button class="sort-btn active" id="sortU" onclick="setSort('mayU')">May u. ↓</button>
+      <button class="sort-btn" id="sortA" onclick="setSort('abrU')">Abr u. ↓</button>
+      <button class="sort-btn" id="sortD" onclick="setSort('delta')">Variación ↓</button>
+      <button class="sort-btn" id="sortV" onclick="setSort('mayV')">$ Ventas ↓</button>
+      <button class="sort-btn" id="sortN" onclick="setSort('name')">Nombre A-Z</button>
+    </div>
+  </div>
+  <div>
+    <div style="font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px">Estado</div>
+    <div class="sort-row">
+      <button class="sort-btn" id="fAll" onclick="setStatusFilter('todos')">Todos</button>
+      <button class="sort-btn" id="fOk" onclick="setStatusFilter('verde')">🟢</button>
+      <button class="sort-btn" id="fWarn" onclick="setStatusFilter('amber')">🟡</button>
+      <button class="sort-btn" id="fBad" onclick="setStatusFilter('rojo')">🔴</button>
+    </div>
+  </div>
+</div>
+
+<!-- Main layout: table + detail panel -->
+<div class="p2-main">
+  <div class="p2-layout">
+    <!-- LEFT: Table -->
+    <div class="p2-left">
+      <div class="prod-table-wrap">
+        <div class="prod-table-head">
+          <span>#</span>
+          <span>Producto</span>
+          <span style="text-align:right">Abr u.</span>
+          <span style="text-align:right">Abr $</span>
+          <span style="text-align:right">May u.</span>
+          <span style="text-align:right">May $</span>
+          <span style="text-align:center">Δ%</span>
+          <span style="text-align:center">Estado</span>
+        </div>
+        <div class="results-count" id="resultsCount">Mostrando 27 productos</div>
+        <div id="prodTableBody"></div>
+        <div class="no-results" id="noResults" style="display:none">
+          <div style="font-size:24px;margin-bottom:8px">🔍</div>
+          <div>Sin resultados para los filtros aplicados</div>
+        </div>
+      </div>
+
+      <!-- Bottom charts -->
+      <div class="p2-charts">
+        <div class="cat-dist">
+          <div class="card-title" style="margin-bottom:4px">Distribución por Categoría — Mayo</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Unidades vendidas por familia de producto</div>
+          <div class="chart-wrap" style="height:220px"><canvas id="chartCatDist"></canvas></div>
+        </div>
+        <div class="cat-dist">
+          <div class="card-title" style="margin-bottom:4px">Top 10 — Abr vs May</div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Comparativa mensual por unidades</div>
+          <div class="chart-wrap" style="height:220px"><canvas id="chartTopBar"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Detail panel -->
+    <div class="p2-right">
+      <div class="detail-panel" id="detailPanel">
+        <div class="detail-empty">
+          <div class="detail-empty-icon">👆</div>
+          <div style="font-size:12px;font-weight:600;color:var(--muted)">Seleccioná un producto</div>
+          <div style="font-size:11px;color:var(--muted2);margin-top:4px">para ver el detalle de ventas</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /tab2 -->
+
+<footer>
+  CENFOR · Dashboard Operaciones & Producto de Planta · Junio 2026 · Den &amp; Dani Consultoría<br>
+  Fuentes: Flujo CENFOR 2026 · Indicadores Base · Puntajes Formaggio · Utilidades por Artículo Abr–May
+</footer>
+
+<script>
+Chart.defaults.font.family = 'Inter';
+Chart.defaults.color = '#7d8590';
+const G = '#21262d';
+const months5 = ['Ene','Feb','Mar','Abr','May'];
+
+/* ══════════════════════════
+   TAB NAVIGATION
+══════════════════════════ */
+let tab2Initialized = false;
+function showTab(n) {
+  ['tab1','tab2'].forEach((id,i)=>{
+    document.getElementById(id).classList.toggle('active', i===n-1);
+    document.getElementById('navTab'+(i+1)).classList.toggle('active', i===n-1);
+  });
+  if(n===2 && !tab2Initialized){ initTab2(); tab2Initialized=true; }
+}
+
+/* ══════════════════════════
+   PAGE 1 CHARTS
+══════════════════════════ */
+new Chart(document.getElementById('chartCMV'),{type:'line',
+  data:{labels:months5,datasets:[
+    {label:'CMV%',data:[84.2,78.2,72.8,69.3,68.4],borderColor:'#f85149',backgroundColor:'rgba(248,81,73,0.08)',fill:true,tension:0.3,pointRadius:4},
+    {label:'CMO%',data:[15.2,13.9,10.6,12.7,9.0],borderColor:'#58a6ff',fill:false,tension:0.3,pointRadius:4},
+    {label:'Obj 73%',data:[73,73,73,73,73],borderColor:'#73c8a9',borderDash:[5,3],borderWidth:1.5,pointRadius:0,fill:false}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:10}}},
+    scales:{y:{grid:{color:G},ticks:{callback:v=>v+'%'},min:0,max:100},x:{grid:{color:G}}}}
+});
+
+new Chart(document.getElementById('chartRentFab'),{type:'bar',
+  data:{labels:months5,datasets:[
+    {label:'Rent. Neta %',data:[-4.1,6.5,12.9,12.4,17.6],
+      backgroundColor:['rgba(248,81,73,0.7)','rgba(210,153,34,0.7)','rgba(63,185,80,0.7)','rgba(63,185,80,0.7)','rgba(57,211,83,0.8)'],
+      borderRadius:3},
+    {label:'Obj 12%',data:[12,12,12,12,12],type:'line',borderColor:'#73c8a9',borderDash:[5,3],borderWidth:1.5,pointRadius:0,fill:false}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:10}}},
+    scales:{y:{grid:{color:G},ticks:{callback:v=>v+'%'}},x:{grid:{color:G}}}}
+});
+
+// Productivity interactive
+const prodDB={labels:['Abr 2026','May 2026'],
+  censurado:{productividad:[1398,973],unidades:[2795,1945],empleados:[2,2]},
+  formaggio:{productividad:[1044,1074],unidades:[8466,10424],empleados:[8,9]}
+};
+let currentBrand='all', currentMetric='productividad';
+const metricLabels={productividad:'u/empleado',unidades:'Unidades',empleados:'Empleados'};
+const metricUnits={productividad:'u/emp',unidades:'u.',empleados:'emp.'};
+const prodCtx=document.getElementById('chartProductiv').getContext('2d');
+let prodChart=new Chart(prodCtx,{type:'bar',data:{labels:['Abr 2026','May 2026'],datasets:[]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:10}}},
+    scales:{y:{grid:{color:G}},x:{grid:{color:G}}}}
+});
+function buildDatasets(b,m){
+  if(b==='all')return[
+    {label:'Censurado',data:prodDB.censurado[m],backgroundColor:'rgba(88,166,255,0.75)',borderColor:'#58a6ff',borderWidth:1,borderRadius:4},
+    {label:'Formaggio',data:prodDB.formaggio[m],backgroundColor:'rgba(63,185,80,0.75)',borderColor:'#3fb950',borderWidth:1,borderRadius:4}
+  ];
+  const d=prodDB[b],c=b==='censurado'?{bg:'rgba(88,166,255,0.75)',bc:'#58a6ff'}:{bg:'rgba(63,185,80,0.75)',bc:'#3fb950'};
+  return[{label:b==='censurado'?'Censurado':'Formaggio',data:d[m],backgroundColor:c.bg,borderColor:c.bc,borderWidth:1,borderRadius:4}];
+}
+function buildStats(b,m){
+  const bs=b==='all'?['censurado','formaggio']:[b];
+  const colors={censurado:'var(--blue)',formaggio:'var(--green)'};
+  const bnames={censurado:'Censurado',formaggio:'Formaggio'};
+  let html='';
+  bs.forEach(br=>{
+    const vals=prodDB[br][m];
+    const diff=vals[1]-vals[0],pct=((diff/vals[0])*100).toFixed(1);
+    const col=diff>=0?'var(--green)':'var(--red)',arrow=diff>=0?'↑':'↓';
+    html+=`<div style="background:var(--s2);border:1px solid var(--border);border-radius:7px;padding:9px;text-align:center">
+      <div style="font-size:10px;color:var(--muted);font-weight:600">${bnames[br]}</div>
+      <div style="font-size:16px;font-weight:900;color:${colors[br]};margin:2px 0">${vals[1].toLocaleString('es-AR')} <span style="font-size:10px;font-weight:500">${metricUnits[m]}</span></div>
+      <div style="font-size:10px;color:${col};font-weight:600">${arrow} ${Math.abs(pct)}% vs Abr</div>
+    </div>`;
+  });
+  document.getElementById('statsPanel').innerHTML=html;
+}
+function refreshProdChart(){
+  prodChart.data.datasets=buildDatasets(currentBrand,currentMetric);
+  prodChart.options.scales.y.title={display:true,text:metricLabels[currentMetric],font:{size:10}};
+  prodChart.update();buildStats(currentBrand,currentMetric);
+}
+function setBrand(b){
+  currentBrand=b;
+  ['btnAll','btnCensu','btnForm'].forEach(id=>document.getElementById(id).className='filter-btn');
+  if(b==='all')document.getElementById('btnAll').className='filter-btn active-all';
+  else if(b==='censurado')document.getElementById('btnCensu').className='filter-btn active-censu';
+  else document.getElementById('btnForm').className='filter-btn active-form';
+  refreshProdChart();
+}
+function setMetric(m){
+  currentMetric=m;
+  ['mBtnProd','mBtnUnits','mBtnEmp'].forEach(id=>document.getElementById(id).className='metric-btn');
+  const map={productividad:'mBtnProd',unidades:'mBtnUnits',empleados:'mBtnEmp'};
+  document.getElementById(map[m]).className='metric-btn active';
+  refreshProdChart();
+}
+refreshProdChart();
+
+// Meta + Acumulado
+const fMonthly=[3818,5715,7252,8466,10424];
+const fAcum=fMonthly.map((_,i)=>fMonthly.slice(0,i+1).reduce((a,b)=>a+b,0));
+const cMonthly=[5789,5785,6510,6083,7345];
+const cAcum=cMonthly.map((_,i)=>cMonthly.slice(0,i+1).reduce((a,b)=>a+b,0));
+
+new Chart(document.getElementById('chartMeta'),{type:'line',
+  data:{labels:months5,datasets:[
+    {label:'Acum. Formaggio',data:fAcum,borderColor:'#3fb950',backgroundColor:'rgba(63,185,80,0.1)',fill:true,tension:0.3,pointRadius:4},
+    {label:'Meta lineal',data:months5.map((_,i)=>((i+1)/12)*80730),borderColor:'#73c8a9',borderDash:[5,3],borderWidth:1.5,pointRadius:0,fill:false},
+    {label:'Meta Q2 40.365',data:[null,null,null,null,40365],borderColor:'#d29922',borderDash:[3,3],borderWidth:1.5,pointRadius:5,fill:false}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:10}}},
+    scales:{y:{grid:{color:G},ticks:{callback:v=>v.toLocaleString('es-AR')}},x:{grid:{color:G}}}}
+});
+new Chart(document.getElementById('chartAcumAnual'),{type:'bar',
+  data:{labels:months5,datasets:[
+    {label:'Censurado',data:cMonthly,backgroundColor:'rgba(88,166,255,0.7)',borderColor:'#58a6ff',borderWidth:1,borderRadius:3,stack:'s'},
+    {label:'Formaggio',data:fMonthly,backgroundColor:'rgba(63,185,80,0.7)',borderColor:'#3fb950',borderWidth:1,borderRadius:3,stack:'s'},
+    {label:'Acum. total',data:cAcum.map((c,i)=>c+fAcum[i]),type:'line',borderColor:'#bc8cff',tension:0.3,pointRadius:4,fill:false,yAxisID:'y2'}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:10}}},
+    scales:{y:{stacked:true,grid:{color:G}},y2:{position:'right',grid:{drawOnChartArea:false}},x:{grid:{color:G}}}}
+});
+new Chart(document.getElementById('chartAcumMarca'),{type:'bar',
+  data:{labels:months5,datasets:[
+    {label:'Censurado acum.',data:cAcum,backgroundColor:'rgba(88,166,255,0.7)',borderColor:'#58a6ff',borderWidth:1,borderRadius:3},
+    {label:'Formaggio acum.',data:fAcum,backgroundColor:'rgba(63,185,80,0.7)',borderColor:'#3fb950',borderWidth:1,borderRadius:3}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:10}}},
+    scales:{y:{grid:{color:G}},x:{grid:{color:G}}}}
+});
+new Chart(document.getElementById('chartScoresCensurado'),{type:'line',
+  data:{labels:['Ene','Feb','Mar'],datasets:[
+    {label:'GMB',data:[4.4,4.4,4.3],borderColor:'#f0a500',tension:0.3,pointRadius:4,fill:false},
+    {label:'PedidosYa',data:[4.4,4.5,4.5],borderColor:'#3fb950',tension:0.3,pointRadius:4,fill:false},
+    {label:'Rappi',data:[4.3,4.8,4.8],borderColor:'#bc8cff',tension:0.3,pointRadius:4,fill:false},
+    {label:'Obj 4.6',data:[4.6,4.6,4.6],borderColor:'#73c8a9',borderDash:[5,3],borderWidth:1.5,pointRadius:0,fill:false}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:10}}},
+    scales:{y:{grid:{color:G},min:4.0,max:5.0},x:{grid:{color:G}}}}
+});
+new Chart(document.getElementById('chartScoresFormaggio'),{type:'line',
+  data:{labels:months5,datasets:[
+    {label:'PeYa prom.',data:[4.56,4.62,4.50,4.58,4.60],borderColor:'#3fb950',tension:0.3,pointRadius:4,fill:false},
+    {label:'GMB prom.',data:[4.34,4.45,4.38,4.38,4.32],borderColor:'#f0a500',tension:0.3,pointRadius:4,fill:false},
+    {label:'Obj 4.6',data:[4.6,4.6,4.6,4.6,4.6],borderColor:'#73c8a9',borderDash:[5,3],borderWidth:1.5,pointRadius:0,fill:false}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:10}}},
+    scales:{y:{grid:{color:G},min:4.0,max:5.0},x:{grid:{color:G}}}}
+});
+
+/* ══════════════════════════
+   PAGE 2 — PRODUCT DATA & LOGIC
+══════════════════════════ */
+const products = [
+  {id:1,  name:'Sorrentinos Jamón y Queso',              cat:'Sorrentinos', abrU:506,  abrV:3626455, mayU:597,  mayV:4413867},
+  {id:2,  name:'Sorrentinos Calabaza y Mozzarella',      cat:'Sorrentinos', abrU:460,  abrV:2546997, mayU:632,  mayV:3767650},
+  {id:3,  name:'Sorrentinos Hongos (Ceb. y Verdeo)',     cat:'Sorrentinos', abrU:9,    abrV:0,       mayU:null, mayV:null},
+  {id:4,  name:'Ravioles Osobuco Braseado',              cat:'Ravioles',    abrU:322,  abrV:2485412, mayU:390,  mayV:3210300},
+  {id:5,  name:'Ravioles Ricota 2 Leches y Mozz.',       cat:'Ravioles',    abrU:null, abrV:null,    mayU:10,   mayV:71575},
+  {id:6,  name:'Ñoquis de Papa',                         cat:'Ñoquis',      abrU:324,  abrV:2554708, mayU:322,  mayV:2623900},
+  {id:7,  name:'Ñoquis Rellenos',                        cat:'Ñoquis',      abrU:260,  abrV:2898850, mayU:408,  mayV:4434750},
+  {id:8,  name:'Panzotti de Vacío',                      cat:'Panzotti',    abrU:266,  abrV:2115826, mayU:null, mayV:null},
+  {id:9,  name:'Panzottis de Pollo al Curry',            cat:'Panzotti',    abrU:null, abrV:null,    mayU:15,   mayV:93015},
+  {id:10, name:'Masa Lasagna',                           cat:'Lasagna',     abrU:20,   abrV:107200,  mayU:null, mayV:null},
+  {id:11, name:'Lasagna Vegetariana',                    cat:'Lasagna',     abrU:null, abrV:null,    mayU:30,   mayV:182400},
+  {id:12, name:'Salsa Bolognesa 500g',                   cat:'Salsas',      abrU:600,  abrV:2191100, mayU:627,  mayV:2356980},
+  {id:13, name:'Salsa Pomarola 500g',                    cat:'Salsas',      abrU:294,  abrV:913760,  mayU:364,  mayV:1160648},
+  {id:14, name:'Empanadas de Vacío',                     cat:'Empanadas',   abrU:null, abrV:null,    mayU:301,  mayV:3844240},
+  {id:15, name:'Tarta de Acelga y Ricota',               cat:'Tartas',      abrU:12,   abrV:96900,   mayU:18,   mayV:142500},
+  {id:16, name:'Tarta Cebolla Caramelizada y Mozz.',     cat:'Tartas',      abrU:19,   abrV:144740,  mayU:34,   mayV:281360},
+  {id:17, name:'Tarta de Espinaca y Queso Azul',         cat:'Tartas',      abrU:null, abrV:null,    mayU:34,   mayV:262500},
+  {id:18, name:'Tarta Napolitana',                       cat:'Tartas',      abrU:null, abrV:null,    mayU:36,   mayV:367020},
+  {id:19, name:'Quesadilla de Hongos',                   cat:'Quesadillas', abrU:19,   abrV:151525,  mayU:35,   mayV:289400},
+  {id:20, name:'Quesadillas Veggies',                    cat:'Quesadillas', abrU:null, abrV:null,    mayU:27,   mayV:164700},
+  {id:21, name:'Quesadilla Pollo y Pimiento Asado',      cat:'Quesadillas', abrU:null, abrV:null,    mayU:34,   mayV:314075},
+  {id:22, name:'Pizza de Panceta y Verdeo',              cat:'Pizzas',      abrU:19,   abrV:84540,   mayU:null, mayV:null},
+  {id:23, name:'Pizza de Champignón y Verdeo',           cat:'Pizzas',      abrU:20,   abrV:91896,   mayU:null, mayV:null},
+  {id:24, name:'Pizzas Hongos de Pino y Ceb. Encurtida', cat:'Pizzas',      abrU:20,   abrV:91397,   mayU:null, mayV:null},
+  {id:25, name:'Queso Rallado 100g',                     cat:'Otros',       abrU:746,  abrV:1700880, mayU:784,  mayV:1787520},
+  {id:26, name:'Crema de Hierbas 200g',                  cat:'Otros',       abrU:266,  abrV:855415,  mayU:277,  mayV:882585},
+  {id:27, name:'Pan Hogaza',                             cat:'Otros',       abrU:17,   abrV:44000,   mayU:127,  mayV:0},
+];
+
+function getStatus(p){
+  const u = p.mayU;
+  if(u===null) return (p.abrU!==null && p.abrU<30) ? 'rojo' : 'gray';
+  if(u>=200) return 'verde';
+  if(u>=50) return 'amber';
+  return 'rojo';
+}
+function getDelta(p){
+  if(p.abrU===null||p.mayU===null||p.abrU===0) return null;
+  return ((p.mayU - p.abrU)/p.abrU*100);
+}
+function fmt(n){return n===null?'—':n.toLocaleString('es-AR')}
+function fmtM(n){
+  if(n===null||n===undefined) return '—';
+  if(n>=1000000) return '$'+(n/1000000).toFixed(1)+'M';
+  if(n>=1000) return '$'+(n/1000).toFixed(0)+'K';
+  return '$'+n;
+}
+
+let currentCat='Todas', currentSort='mayU', currentStatusFilter='todos', selectedId=null;
+let p2CatChart=null, p2TopChart=null, p2DetailChart=null;
+
+function applyFilters(){
+  const q = document.getElementById('prodSearch').value.toLowerCase().trim();
+  let list = [...products];
+  if(currentCat!=='Todas') list=list.filter(p=>p.cat===currentCat);
+  if(q) list=list.filter(p=>p.name.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q));
+  if(currentStatusFilter!=='todos') list=list.filter(p=>getStatus(p)===currentStatusFilter);
+  // Sort
+  list.sort((a,b)=>{
+    if(currentSort==='mayU') return (b.mayU??-1)-(a.mayU??-1);
+    if(currentSort==='abrU') return (b.abrU??-1)-(a.abrU??-1);
+    if(currentSort==='mayV') return (b.mayV??-1)-(a.mayV??-1);
+    if(currentSort==='delta'){const da=getDelta(a)??-999,db=getDelta(b)??-999;return db-da;}
+    return a.name.localeCompare(b.name,'es');
+  });
+  renderTable(list);
+  document.getElementById('resultsCount').textContent = `Mostrando ${list.length} de ${products.length} productos`;
+  document.getElementById('noResults').style.display = list.length===0?'':'none';
+}
+
+function renderTable(list){
+  const body = document.getElementById('prodTableBody');
+  const statusDot={verde:'dot-green',amber:'dot-amber',rojo:'dot-red',gray:'dot-gray'};
+  const statusLabel={verde:'✅',amber:'⚠️',rojo:'🔴',gray:'·'};
+  body.innerHTML = list.map((p,i)=>{
+    const st=getStatus(p), d=getDelta(p);
+    const dHtml = d===null ? '<span style="color:var(--muted2);font-size:10px">—</span>'
+      : `<span class="delta-badge" style="${d>=0?'background:rgba(63,185,80,0.12);color:var(--green)':'background:rgba(248,81,73,0.12);color:var(--red)'}">${d>=0?'+':''}${d.toFixed(0)}%</span>`;
+    return `<div class="prod-row${selectedId===p.id?' selected':''}" onclick="selectProduct(${p.id})" data-id="${p.id}">
+      <div class="prod-rank">${i+1}</div>
+      <div class="prod-name-col"><div class="prod-name" title="${p.name}">${p.name}</div><div class="prod-cat-tag">${p.cat}</div></div>
+      <div class="prod-num${p.abrU===null?' na':''}">${fmt(p.abrU)}</div>
+      <div class="prod-money">${fmtM(p.abrV)}</div>
+      <div class="prod-num${p.mayU===null?' na':''}" style="color:${p.mayU?'var(--green)':'var(--muted2)'}">${fmt(p.mayU)}</div>
+      <div class="prod-money">${fmtM(p.mayV)}</div>
+      <div class="prod-delta">${dHtml}</div>
+      <div style="text-align:center;font-size:15px">${statusLabel[st]}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectProduct(id){
+  selectedId = id;
+  const p = products.find(x=>x.id===id);
+  if(!p) return;
+  document.querySelectorAll('.prod-row').forEach(r=>r.classList.toggle('selected', parseInt(r.dataset.id)===id));
+  const st=getStatus(p), d=getDelta(p);
+  const stLabel={verde:'🟢 Buena rotación',amber:'🟡 Rotación media',rojo:'🔴 Alerta — baja rotación',gray:'⚪ Sin dato Mayo'};
+  const stColor={verde:'var(--green)',amber:'var(--amber)',rojo:'var(--red)',gray:'var(--muted)'};
+  let deltaLine='';
+  if(d!==null) deltaLine=`<div style="text-align:center;padding:8px;background:${d>=0?'rgba(63,185,80,0.08)':'rgba(248,81,73,0.08)'};border:1px solid ${d>=0?'rgba(63,185,80,0.2)':'rgba(248,81,73,0.2)'};border-radius:6px;margin-bottom:12px">
+    <div style="font-size:10px;color:var(--muted)">Variación Abr→May</div>
+    <div style="font-size:22px;font-weight:900;color:${d>=0?'var(--green)':'var(--red)'}>${d>=0?'+':''}${d.toFixed(1)}%</div>
+    <div style="font-size:10px;color:var(--muted)">${p.abrU} → ${p.mayU} u.</div>
+  </div>`;
+  document.getElementById('detailPanel').innerHTML=`
+    <div class="detail-header">
+      <div class="detail-prod-name">${p.name}</div>
+      <div style="display:flex;gap:6px;align-items:center;margin-top:4px">
+        <span style="background:var(--s3);color:var(--muted2);font-size:10px;font-weight:600;padding:2px 8px;border-radius:8px;text-transform:uppercase">${p.cat}</span>
+        <span style="font-size:11px;font-weight:700;color:${stColor[st]}">${stLabel[st]}</span>
+      </div>
+    </div>
+    <div class="detail-body">
+      ${deltaLine}
+      <div class="detail-stat-grid">
+        <div class="detail-stat">
+          <div class="detail-stat-label">Abr — Unidades</div>
+          <div class="detail-stat-val" style="color:var(--blue)">${fmt(p.abrU)}</div>
+          <div class="detail-stat-sub">${fmtM(p.abrV)}</div>
+        </div>
+        <div class="detail-stat">
+          <div class="detail-stat-label">May — Unidades</div>
+          <div class="detail-stat-val" style="color:var(--green)">${fmt(p.mayU)}</div>
+          <div class="detail-stat-sub">${fmtM(p.mayV)}</div>
+        </div>
+      </div>
+      <div style="margin-bottom:10px"><canvas id="detailChart" height="140"></canvas></div>
+      ${p.abrU!==null&&p.abrU<30?'<div class="warn-box" style="margin-top:0"><strong>⚠ Baja rotación en Abril.</strong> Solo '+p.abrU+' unidades vendidas.</div>':''}
+      ${p.mayU!==null&&p.mayU<30?'<div class="warn-box" style="margin-top:6px"><strong>⚠ Baja rotación en Mayo.</strong> Solo '+p.mayU+' unidades. Evaluar vigencia del SKU.</div>':''}
+      ${p.mayU===null?'<div class="note-box" style="margin-top:0"><strong>Sin dato Mayo.</strong> Este producto no apareció en el top ni bottom del reporte de Mayo. Puede tener ventas intermedias.</div>':''}
+      ${p.abrU===null?'<div class="note-box" style="margin-top:6px"><strong>Sin dato Abril.</strong> No apareció en el top ni bottom de Abril.</div>':''}
+    </div>`;
+  // Render detail bar chart
+  const ctx=document.getElementById('detailChart');
+  if(p2DetailChart){p2DetailChart.destroy();}
+  p2DetailChart=new Chart(ctx,{type:'bar',
+    data:{labels:['Abr','May'],datasets:[
+      {label:'Unidades',data:[p.abrU,p.mayU],backgroundColor:['rgba(88,166,255,0.7)','rgba(63,185,80,0.7)'],borderColor:['#58a6ff','#3fb950'],borderWidth:1,borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{y:{grid:{color:G},beginAtZero:true},x:{grid:{color:G}}}}
+  });
+}
+
+function filterCat(cat){
+  currentCat=cat;
+  document.querySelectorAll('.cat-btn').forEach(b=>{
+    b.classList.toggle('cat-active', b.textContent.trim()===cat||(cat==='Todas'&&b.textContent.trim()==='Todas'));
+  });
+  applyFilters();
+}
+function setSort(s){
+  currentSort=s;
+  ['sortU','sortA','sortD','sortV','sortN'].forEach(id=>document.getElementById(id).className='sort-btn');
+  const map={mayU:'sortU',abrU:'sortA',delta:'sortD',mayV:'sortV',name:'sortN'};
+  document.getElementById(map[s]).className='sort-btn active';
+  applyFilters();
+}
+function setStatusFilter(f){
+  currentStatusFilter=f;
+  ['fAll','fOk','fWarn','fBad'].forEach(id=>document.getElementById(id).className='sort-btn');
+  const map={todos:'fAll',verde:'fOk',amber:'fWarn',rojo:'fBad'};
+  document.getElementById(map[f]).className='sort-btn active';
+  applyFilters();
+}
+
+// Category distribution chart (May units)
+function buildCatChart(){
+  const cats=['Sorrentinos','Ravioles','Ñoquis','Panzotti','Lasagna','Salsas','Empanadas','Tartas','Quesadillas','Pizzas','Otros'];
+  const colors=['#58a6ff','#3fb950','#bc8cff','#f85149','#d29922','#39d353','#73c8a9','#ff7c7c','#ffa657','#e879f9','#7d8590'];
+  const catTotals=cats.map(c=>products.filter(p=>p.cat===c&&p.mayU!==null).reduce((s,p)=>s+(p.mayU||0),0));
+  const ctx=document.getElementById('chartCatDist');
+  if(p2CatChart){p2CatChart.destroy();}
+  p2CatChart=new Chart(ctx,{type:'doughnut',
+    data:{labels:cats.map((c,i)=>`${c} (${catTotals[i]}u.)`),datasets:[{data:catTotals,backgroundColor:colors,borderColor:colors.map(c=>c+'33'),borderWidth:1}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'right',labels:{font:{size:10},boxWidth:10,padding:5}}}}
+  });
+}
+
+// Top 10 comparison chart
+function buildTopChart(){
+  const top10=products.filter(p=>p.mayU!==null).sort((a,b)=>(b.mayU||0)-(a.mayU||0)).slice(0,10);
+  const ctx=document.getElementById('chartTopBar');
+  if(p2TopChart){p2TopChart.destroy();}
+  p2TopChart=new Chart(ctx,{type:'bar',
+    data:{
+      labels:top10.map(p=>p.name.length>18?p.name.slice(0,17)+'…':p.name),
+      datasets:[
+        {label:'Abr',data:top10.map(p=>p.abrU),backgroundColor:'rgba(88,166,255,0.65)',borderColor:'#58a6ff',borderWidth:1,borderRadius:3},
+        {label:'May',data:top10.map(p=>p.mayU),backgroundColor:'rgba(63,185,80,0.75)',borderColor:'#3fb950',borderWidth:1,borderRadius:3}
+      ]
+    },
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:10}}},
+      scales:{x:{grid:{color:G}},y:{grid:{color:G},ticks:{font:{size:9}}}}}
+  });
+}
+
+function initTab2(){
+  applyFilters();
+  buildCatChart();
+  buildTopChart();
+}
+function setMonth(){} // placeholder for future month toggle
+</script>
+</body>
+</html>
